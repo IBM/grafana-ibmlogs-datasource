@@ -52,7 +52,10 @@ jobs:
 
       - name: Archive E2E output
         uses: actions/upload-artifact@v7
-        if: steps.run-e2e-tests.outcome == 'failure'
+        # Upload whenever e2e ran, not only on failure: a test that passes on
+        # retry is reported as flaky with a passing exit code, and its retry
+        # trace is only in this report.
+        if: ${{ !cancelled() && steps.run-e2e-tests.outcome != 'skipped' }}
         with:
           name: playwright-report
           path: playwright-report
