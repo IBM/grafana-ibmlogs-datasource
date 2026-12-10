@@ -1,5 +1,27 @@
 # Changelog
 
+## 2.5.1
+
+### Changes
+
+- Fix dependency security advisories:
+  - `websocket-driver` 0.8.3: CVE-2026-140000 through CVE-2026-140005,
+    CVE-2026-144302, CVE-2026-144303
+  - `ws` 8.23.1: CVE-2026-140009
+  - `cross-spawn` 7.1.2: CVE-2026-137197, CVE-2026-137198, CVE-2026-137199
+  - `dompurify` 3.5.1: CVE-2026-140391, CVE-2026-144292
+  - `minimatch` 11.0.12: CVE-2026-118764, CVE-2026-140006,
+    CVE-2026-140007, CVE-2026-140008
+  - `react-router` 7.18.5: CVE-2026-139994, CVE-2026-139995,
+    CVE-2026-139996
+  - `terser` 5.51.4: CVE-2026-140012
+  - `glob` 14.0.9: CVE-2026-137196, CVE-2026-144291 (the `glob@7` copy
+    used by jest and eslint has no fix yet; dev tooling only)
+  - `i18next` 26.4.2: CVE-2026-63402
+- Update dependencies: `glob` 14, `joi` 18.3.2, `follow-redirects` 1.16.2
+- Move the build toolchain to Node 24, and make failed release runs
+  retryable
+
 ## 2.5.0
 
 ### Changes
