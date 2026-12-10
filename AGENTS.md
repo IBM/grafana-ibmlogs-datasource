@@ -141,12 +141,14 @@ Build tooling lives in `.config/` (scaffolded by `@grafana/create-plugin`). Root
 
 ### `react-router` override
 
-`package.json` pins `react-router` to `7.18.3` inside `react-router-dom-v5-compat` via
+`package.json` pins `react-router` to `7.18.5` inside `react-router-dom-v5-compat` via
 `overrides`. `@grafana/ui` depends on `react-router-dom-v5-compat`, which itself depends on a
 vulnerable `react-router@6.x` (GHSA-wrjc-x8rr-h8h6, GHSA-337j-9hxr-rhxg) and will never move to
 `react-router@7.x` since it exists solely as a v5→v6 compatibility shim. Do not remove this
-override — doing so silently reintroduces those CVEs into `npm audit`. `react-router` is also
-externalized in the webpack build, so it never ships in `dist/module.js` regardless.
+override — doing so silently reintroduces those CVEs into `npm audit`. When bumping it, stay on
+the latest patched `7.x` (7.18.5 fixes GHSA-mjj8-rxh9-q8f5, GHSA-2rq8-3rm6-2w8f, GHSA-qhgm-jj2j-75wj).
+`react-router` is also externalized in the webpack build, so it never ships in `dist/module.js`
+regardless.
 
 ### `js-yaml` override
 
@@ -167,13 +169,24 @@ dedupes onto the 26.x copy `@grafana/i18n` already uses. Remove it once `i18next
 
 ### `minimatch` override
 
-`package.json` rewrites any `minimatch@^10` request to `^11.0.4` (`"minimatch@^10": "^11.0.4"`).
+`package.json` rewrites any `minimatch@^10` request to `^11.0.8` (`"minimatch@^10": "^11.0.8"`).
 `eslint@10`, `@eslint/config-array`, and `@typescript-eslint/typescript-estree` come in via
 `@grafana/i18n` (a dependency of `@grafana/data`) and still declare `minimatch@^10`, which is
-vulnerable to GHSA-g3hv-75wg-m249 (CVE-2026-118764, fixed in 11.0.1). They only use
+vulnerable to GHSA-g3hv-75wg-m249 (CVE-2026-118764, fixed in 11.0.1). The floor is 11.0.8 so it
+also covers GHSA-cf2h-pxjq-68xw, GHSA-hqmv-qgp3-jx75 and GHSA-c859-jr93-m5j4. They only use
 `minimatch()`/`Minimatch`, whose API is unchanged in v11. Keying on `^10` leaves the
 `minimatch@3` consumers (eslint 8, jest, glob 7; unaffected) alone. Remove this override once
 those packages accept `minimatch@^11`. The direct `glob@^14` devDependency already pulls in `minimatch@11`.
+
+### Known unfixable: `glob@7`
+
+`npm audit` reports GHSA-c6wh-w8c3-cv3g (CVE-2026-144291, absolute `ignore` patterns bypassed when
+the root path contains braces) against `glob@7.2.3`, which jest 29, eslint 8 (via `file-entry-cache`
+and `rimraf@3`) and `test-exclude` pull in. The fix is only in `glob >= 14.0.6`, with no 7.x
+backport. Overriding to v14 would break those consumers, which use the callback API that glob 9+ removed.
+This is dev/test tooling only and never ships in `dist/`. The ~28 moderate findings `npm audit`
+reports under jest and `@grafana/eslint-config` all trace back to this one advisory. Ignore them until
+jest and eslint move off `glob@7`.
 
 ## Testing
 
